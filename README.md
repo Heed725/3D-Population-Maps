@@ -1,5 +1,45 @@
 # 3D-Population-Maps
 
+[![Python](https://img.shields.io/badge/Python-data%20prep-3776AB?logo=python&logoColor=white)](scripts/prepare_tanzania.py)
+[![Blender](https://img.shields.io/badge/Blender-Cycles-E87D0D?logo=blender&logoColor=white)](scripts/render_map.py)
+[![Kontur](https://img.shields.io/badge/Kontur-H3%20Population-C33838)](https://data.humdata.org/organization/kontur)
+[![FFmpeg](https://img.shields.io/badge/FFmpeg-WhatsApp%20Status-007808?logo=ffmpeg&logoColor=white)](scripts/make_status.py)
+
+## Example maps
+
+<table>
+  <tr><th>Tanzania</th><th>Kenya</th><th>Uganda</th></tr>
+  <tr>
+    <td><img src="examples/Tanzania.jpg" width="205" alt="Tanzania red–white–blue 3D population map"></td>
+    <td><img src="examples/Kenya.jpg" width="205" alt="Kenya red–white–blue 3D population map"></td>
+    <td><img src="examples/Uganda.jpg" width="205" alt="Uganda red–white–blue 3D population map"></td>
+  </tr>
+</table>
+
+The images are closing frames from the original Status videos. The Tanzania preview shows the overview, all three close-ups and the final full map.
+
+<img src="examples/Tanzania_Status.gif" width="238" alt="Animated Tanzania Status preview with three regional close-ups and the full-country ending">
+
+## Run the Tanzania workflow
+
+Install Python 3.10 or later, Blender 4.3 or later and FFmpeg. The data download script also uses Bash, cURL, gzip and GDAL's `ogr2ogr`. On Windows, run the download step in WSL or supply the three inputs to the Python script directly.
+
+Run these commands from the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+bash scripts/fetch_data.sh
+python scripts/prepare_tanzania.py --population data/tz.gpkg --boundary data/tz.geojson --places data/TZ.zip
+blender -b --python-exit-code 1 --python scripts/render_map.py -- --work work
+python scripts/make_status.py --work work --output work/Tanzania_Population_Status.mp4
+```
+
+For a fast framing check, append `--width 800 --samples 4` after the Blender script's `--work work` argument. Use the default settings for the final render. The optional `--font` argument to `make_status.py` accepts a local TrueType font.
+
+The bundled scripts reconstruct the Tanzania production workflow. The gallery preserves the original renders. Kenya and Uganda are examples of the same approach, with their own outlines, place names and regional crops.
+
+The colour ramp is shared between the Blender materials and the video legend in [`scripts/palette.py`](scripts/palette.py). The map rendering approach is adapted from Stamen Design and Alan McConchie. [Upstream MIT license notice](LICENSE-STAMEN)
+
 ## Tanzania in red, white and blue
 
 This tutorial explains how Hemed Lungo's Tanzania population-density map and 20-second vertical video were made. Every raised hexagon represents a populated Kontur H3 cell. Height grows linearly with people per square kilometre. Colour follows a logarithmic density ramp so small settlements remain visible alongside Dar es Salaam.
@@ -50,7 +90,7 @@ Use the same ramp in the legend with labels at **≤1, 10, 100, 1,000 and 10,000
 
 Use Python through Blender's `bpy` API to create the prisms and assign their colours. A thin red land surface carries the coastline beneath the prisms. A warm ground plane catches the shadows. Render in **Cycles** with an orthographic plan-oblique camera tilted about **50° from vertical**. The low sun sits **15° above the horizon** at **282° azimuth**, with ambient fill. The long shadows come from the 3D geometry.
 
-The Tanzania edit rendered the map once at high resolution, then cropped that render into regional views. The practical starting point for reproducing the geometry and lighting is Stamen's upstream Blender pipeline. Its README provides the installation commands and explains how to run Blender as a Python module. [Stamen's Prompted Population Maps](https://github.com/stamen/prompted-population-maps)
+The Tanzania edit rendered the map once at high resolution, then cropped that render into regional views. The bundled scripts reproduce the Tanzania geometry and lighting. Stamen's upstream pipeline also provides a starting point for adapting the method to other countries. Its README provides the installation commands and explains how to run Blender as a Python module. [Stamen's Prompted Population Maps](https://github.com/stamen/prompted-population-maps)
 
 After following the upstream quick-start setup, add this entry to the upstream `pipeline/regions.py`:
 
