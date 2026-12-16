@@ -65,7 +65,7 @@ def draw_labels(draw, points, font):
 
 
 def draw_legend(draw, y, font):
-    draw.text((68, y), "People per km²", font=font(31), fill=INK)
+    draw.text((68, y), "People per square km", font=font(31), fill=INK)
     for i in range(940):
         value = i / 939 * STOPS[-1]
         for j in range(len(STOPS) - 1):
@@ -74,7 +74,7 @@ def draw_legend(draw, y, font):
                 color = tuple(round(a + (b - a) * fraction) for a, b in zip(COLORS[j], COLORS[j + 1]))
                 draw.line((70 + i, y + 48, 70 + i, y + 68), fill=color)
                 break
-    for value, label in enumerate(["≤1", "10", "100", "1,000", "10,000+"]):
+    for value, label in enumerate(["1 or less", "10", "100", "1,000", "10,000+"]):
         x = 70 + 939 * value / STOPS[-1]
         draw.line((x, y + 70, x, y + 78), fill=INK, width=2)
         draw.text((x, y + 83), label, font=font(25), fill=INK, anchor="ma")
@@ -87,9 +87,10 @@ def draw_legend(draw, y, font):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", type=Path, default=Path("work"))
-    parser.add_argument("--output", type=Path, default=Path("work/Tanzania_Population_Status.mp4"))
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--font", type=Path, help="Optional TrueType font for titles and labels")
     args = parser.parse_args()
+    args.output = args.output or args.work / "Tanzania_Population_Status.mp4"
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
     def font(size):
